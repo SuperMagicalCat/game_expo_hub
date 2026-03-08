@@ -138,11 +138,63 @@
             border-radius: 16px;
             padding: 24px;
             transition: all 0.3s;
+            cursor: pointer;
         }
         .card:hover {
             transform: translateY(-4px);
             border-color: rgba(255,255,255,0.15);
             box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        /* 可展开卡片 */
+        .card.expanded {
+            cursor: default;
+        }
+        .expand-hint {
+            font-size: 12px;
+            color: var(--primary);
+            margin-top: 12px;
+            opacity: 0.7;
+        }
+        .card.expanded .expand-hint {
+            display: none;
+        }
+        
+        /* 案例区域 */
+        .cases-section {
+            display: none;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .card.expanded .cases-section {
+            display: block;
+        }
+        .case-item {
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .case-item:last-child { margin-bottom: 0; }
+        .case-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .case-desc {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        .case-source {
+            font-size: 11px;
+            color: #666;
+        }
+        .case-source a {
+            color: var(--primary);
+            text-decoration: none;
         }
         
         /* 标签 */
@@ -348,8 +400,8 @@
                 return;
             }
             
-            container.innerHTML = suppliers.map(s => `
-                <div class="card">
+            container.innerHTML = suppliers.map((s, idx) => `
+                <div class="card" onclick="toggleCard(this)">
                     <span class="tag tag-supplier">供应商</span>
                     <h3>${s.name}</h3>
                     <p class="card-desc">${s.desc}</p>
@@ -361,8 +413,26 @@
                         ${s.phone ? `<span>📞 ${s.phone}</span>` : ''}
                         ${s.website ? `<span>🌐 <a href="${s.website}" target="_blank">${s.website.replace(/^https?:\/\//, '')}</a></span>` : ''}
                     </div>
+                    ${s.cases && s.cases.length > 0 ? `
+                        <div class="expand-hint">点击查看案例 ▼</div>
+                        <div class="cases-section">
+                            <div style="font-size:13px;color:#888;margin-bottom:12px;">📁 过往案例</div>
+                            ${s.cases.map(c => `
+                                <div class="case-item">
+                                    <div class="case-title">${c.title}</div>
+                                    <div class="case-desc">${c.desc}</div>
+                                    <div class="case-source">📡 来源: <a href="${c.url}" target="_blank">${c.source}</a></div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
                 </div>
             `).join('');
+        }
+        
+        // 展开/收起卡片
+        function toggleCard(card) {
+            card.classList.toggle('expanded');
         }
     </script>
 </body>
